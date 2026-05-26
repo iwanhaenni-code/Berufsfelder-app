@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Berufsfelder Lernapp</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+    }
+    .container {
+        display: flex;
+        gap: 20px;
+    }
+    .berufe, .felder {
+        width: 50%;
+    }
+    .box {
+        background: white;
+        padding: 10px;
+        border-radius: 10px;
+        min-height: 60px;
+        margin-bottom: 10px;
+        border: 2px dashed #ccc;
+    }
+    .beruf {
+        background: #4CAF50;
+        color: white;
+        padding: 8px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: grab;
+    }
+    .feld {
+        background: #2196F3;
+        color: white;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+    .correct {
+        background: #2ecc71 !important;
+    }
+    .wrong {
+        background: #e74c3c !important;
+    }
+</style>
+</head>
+<body>
+
+<h1>Berufe den Berufsfeldern zuordnen</h1>
+
+<div class="container">
+
+    <!-- Berufe -->
+    <div class="berufe">
+        <h2>Berufe</h2>
+        <div id="berufeListe" class="box"></div>
+    </div>
+
+    <!-- Berufsfelder -->
+    <div class="felder">
+        <h2>Berufsfelder</h2>
+
+        <div class="feld box" data-field="1 Natur">1 Natur</div>
+        <div class="feld box" data-field="2a Nahrung">2a Nahrung</div>
+        <div class="feld box" data-field="2b Gastgewerbe">2b Gastgewerbe</div>
+        <div class="feld box" data-field="3c Gestaltung, Kunst">3c Gestaltung</div>
+        <div class="feld box" data-field="3d Druck">3d Druck</div>
+        <div class="feld box" data-field="4a Bau">4a Bau</div>
+        <div class="feld box" data-field="4b Gebäudetechnik">4b Gebäudetechnik</div>
+        <div class="feld box" data-field="4c Holz, Innenausbau">4c Holz</div>
+        <div class="feld box" data-field="5a Fahrzeuge">5a Fahrzeuge</div>
+        <div class="feld box" data-field="5b Elektronik">5b Elektronik</div>
+        <div class="feld box" data-field="5c Metall, Maschinen">5c Metall</div>
+        <div class="feld box" data-field="6b Planung, Konstruktion">6b Planung</div>
+        <div class="feld box" data-field="6c Informatik">6c Informatik</div>
+        <div class="feld box" data-field="7a Verkauf">7a Verkauf</div>
+        <div class="feld box" data-field="7b Wirtschaft, Verwaltung">7b Wirtschaft</div>
+        <div class="feld box" data-field="9a Gesundheit">9a Gesundheit</div>
+
+    </div>
+</div>
+
+<script>
+const berufe = [
+    {name: "Augenoptiker", field: "9a Gesundheit"},
+    {name: "Automobilmechatroniker", field: "5a Fahrzeuge"},
+    {name: "Bäcker / Konditor", field: "2a Nahrung"},
+    {name: "Bauspengler", field: "4a Bau"},
+    {name: "Detailhandel Eisen", field: "7a Verkauf"},
+    {name: "Detailhandel Nahrung", field: "7a Verkauf"},
+    {name: "Druckertechnologe", field: "3d Druck"},
+    {name: "Elektroinstallateur", field: "5b Elektronik"},
+    {name: "FAGE", field: "9a Gesundheit"},
+    {name: "Hauswirtschaft", field: "2b Gastgewerbe"},
+    {name: "Information & Doku", field: "7b Wirtschaft, Verwaltung"},
+    {name: "Betriebsunterhalt", field: "4b Gebäudetechnik"},
+    {name: "Florist", field: "3c Gestaltung, Kunst"},
+    {name: "Forstwart", field: "1 Natur"},
+    {name: "Gebäudetechnikplaner", field: "6b Planung, Konstruktion"},
+    {name: "Informatiker", field: "6c Informatik"},
+    {name: "Koch", field: "2b Gastgewerbe"},
+    {name: "KV", field: "7b Wirtschaft, Verwaltung"},
+    {name: "Gärtner", field: "1 Natur"},
+    {name: "Maler", field: "4a Bau"},
+    {name: "Maurer", field: "4a Bau"},
+    {name: "Metallbauer", field: "5c Metall, Maschinen"},
+    {name: "Polygraf", field: "3d Druck"},
+    {name: "Sanitärinstallateur", field: "4b Gebäudetechnik"},
+    {name: "Schreiner", field: "4c Holz, Innenausbau"},
+    {name: "Systemgastronomie", field: "2b Gastgewerbe"},
+    {name: "Zeichner Architektur", field: "6b Planung, Konstruktion"},
+    {name: "Zimmermann", field: "4a Bau"}
+];
+
+// mischen
+berufe.sort(() => Math.random() - 0.5);
+
+const liste = document.getElementById("berufeListe");
+
+berufe.forEach((b, i) => {
+    const el = document.createElement("div");
+    el.className = "beruf";
+    el.draggable = true;
+    el.id = "beruf" + i;
+    el.innerText = b.name;
+    el.dataset.field = b.field;
+    liste.appendChild(el);
+
+    el.addEventListener("dragstart", dragStart);
+});
+
+function dragStart(e) {
+    e.dataTransfer.setData("text", e.target.id);
+}
+
+document.querySelectorAll(".feld").forEach(feld => {
+    feld.addEventListener("dragover", e => e.preventDefault());
+    feld.addEventListener("drop", drop);
+});
+
+function drop(e) {
+    e.preventDefault();
+    const id = e.dataTransfer.getData("text");
+    const el = document.getElementById(id);
+    const correctField = el.dataset.field;
+    const targetField = e.currentTarget.dataset.field;
+
+    if (correctField === targetField) {
+        e.currentTarget.appendChild(el);
+        el.classList.add("correct");
+    } else {
+        el.classList.add("wrong");
+        setTimeout(() => el.classList.remove("wrong"), 800);
+    }
+}
+</script>
+
+</body>
+</html>
